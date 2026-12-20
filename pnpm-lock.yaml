@@ -1,0 +1,66 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@minecraft/server':
+        specifier: 2.9.0-beta.1.26.30-stable
+        version: 2.9.0-beta.1.26.30-stable(@minecraft/common@1.3.0)(@minecraft/vanilla-data@1.26.60)
+      '@minecraft/server-gametest':
+        specifier: 1.0.0-beta.1.26.20-stable
+        version: 1.0.0-beta.1.26.20-stable(@minecraft/common@1.3.0)(@minecraft/server@2.9.0-beta.1.26.30-stable(@minecraft/common@1.3.0)(@minecraft/vanilla-data@1.26.60))
+      '@minecraft/server-ui':
+        specifier: 2.1.0
+        version: 2.1.0(@minecraft/common@1.3.0)(@minecraft/server@2.9.0-beta.1.26.30-stable(@minecraft/common@1.3.0)(@minecraft/vanilla-data@1.26.60))
+
+packages:
+
+  '@minecraft/common@1.3.0':
+    resolution: {integrity: sha512-GLT8USFhvEyeTTFHZAgszbrnoT007hmXmK+aO4l+2A1up9/zwZ+4e8R8F0KcKrCWDjLEqkOJtPow0hQCcNJ++Q==}
+
+  '@minecraft/server-gametest@1.0.0-beta.1.26.20-stable':
+    resolution: {integrity: sha512-AIw2pK3YKdwkmpaaUbzzgzxllvRmHsjqNhMnNbAC9j5vGDdLW7y3X8sPavw57LGypj9wXffcBGWcMyYQdY2x1A==}
+    peerDependencies:
+      '@minecraft/common': ^1.0.0
+      '@minecraft/server': ^1.17.0 || ^2.0.0 || ^2.8.0-beta.1.26.20-stable
+
+  '@minecraft/server-ui@2.1.0':
+    resolution: {integrity: sha512-7zXyqK6HI62aH0RlfObLitBc7EldpoAH3AeC8JWOaI6CCNoCi2DG2U78ELdq+NrUIjvCE87Bix/I+hgXsQ5AdA==}
+    peerDependencies:
+      '@minecraft/common': ^1.0.0
+      '@minecraft/server': ^2.0.0
+
+  '@minecraft/server@2.9.0-beta.1.26.30-stable':
+    resolution: {integrity: sha512-KhYSda6eAyFCVC5mcnVE6F0lyXmZJQGpF1D07t7b0rNztFVp7Eh0/nvPRfBNUs90G4O1reAS7jZBHl9Kp9+cZA==}
+    peerDependencies:
+      '@minecraft/common': ^1.2.0
+      '@minecraft/vanilla-data': '>=1.20.70'
+
+  '@minecraft/vanilla-data@1.26.60':
+    resolution: {integrity: sha512-6ARh4/fbNRA4XRRrMO3ys0ldO208ipcpyLAf4tpc3KXw/E6EUeaFKuFqJ2ESMQ6sSUUIfK1dNXm9MtFdWj9BPg==}
+
+snapshots:
+
+  '@minecraft/common@1.3.0': {}
+
+  '@minecraft/server-gametest@1.0.0-beta.1.26.20-stable(@minecraft/common@1.3.0)(@minecraft/server@2.9.0-beta.1.26.30-stable(@minecraft/common@1.3.0)(@minecraft/vanilla-data@1.26.60))':
+    dependencies:
+      '@minecraft/common': 1.3.0
+      '@minecraft/server': 2.9.0-beta.1.26.30-stable(@minecraft/common@1.3.0)(@minecraft/vanilla-data@1.26.60)
+
+  '@minecraft/server-ui@2.1.0(@minecraft/common@1.3.0)(@minecraft/server@2.9.0-beta.1.26.30-stable(@minecraft/common@1.3.0)(@minecraft/vanilla-data@1.26.60))':
+    dependencies:
+      '@minecraft/common': 1.3.0
+      '@minecraft/server': 2.9.0-beta.1.26.30-stable(@minecraft/common@1.3.0)(@minecraft/vanilla-data@1.26.60)
+
+  '@minecraft/server@2.9.0-beta.1.26.30-stable(@minecraft/common@1.3.0)(@minecraft/vanilla-data@1.26.60)':
+    dependencies:
+      '@minecraft/common': 1.3.0
+      '@minecraft/vanilla-data': 1.26.60
+
+  '@minecraft/vanilla-data@1.26.60': {}

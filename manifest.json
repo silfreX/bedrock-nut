@@ -1,0 +1,38 @@
+{
+ "format_version": 2,
+ "header": {
+   "description": "实现假人等功能的附加包                    ————作者：silfreX",
+   "name": "nut-2.0.0_beta",
+   "uuid": "e8716d61-4106-4211-a4a4-26c6c70c70b4",
+   "version": [1, 0, 0],
+   "min_engine_version": [1, 26, 20]
+  },
+ "modules": [
+   {
+    "description": "逻辑脚本",
+    "type": "script",
+    "uuid": "783bef85-942b-4979-8a23-8bbbe7d857fb",
+    "version": [1,0,0],
+    "entry": "scripts/main.js",
+    "language": "javascript"
+   }
+ ],
+ "dependencies": [
+  {
+    "module_name": "@minecraft/server",
+    "version": "2.13.0-beta"
+  },
+  {
+    "module_name": "@minecraft/server-ui",
+    "version": "2.1.0"
+  },
+  {
+    "module_name": "@minecraft/server-gametest",
+    "version": "1.0.0-beta"
+  }
+ ],
+ "capabilities": [
+  "script_eval"
+ ]
+ 
+}
