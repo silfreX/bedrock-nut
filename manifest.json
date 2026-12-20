@@ -2,7 +2,7 @@
  "format_version": 2,
  "header": {
    "description": "实现假人等功能的附加包                    ————作者：silfreX",
-   "name": "nut-2.0.0_beta",
+   "name": "nut-dev",
    "uuid": "e8716d61-4106-4211-a4a4-26c6c70c70b4",
    "version": [1, 0, 0],
    "min_engine_version": [1, 26, 20]

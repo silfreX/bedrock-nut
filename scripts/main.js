@@ -31,14 +31,26 @@ system.beforeEvents.startup.subscribe(() => {
 })
 
 
+// ========= 玩家加入时恢复 =========
+world.afterEvents.playerSpawn.subscribe((event) => {
+    if (!event.initialSpawn) return;
+    if(event.player  instanceof SimulatedPlayer) return;
+
+    // 延迟一下，确保玩家完全加载后再恢复假人
+    system.runTimeout(() => {
+        loadRobotData();
+    }, 20);
+});
+
+
 world.beforeEvents.chatSend.subscribe((event) => {
     const retrunMessage = "";
     const player = event.sender;
     const chatMeaasge = event.message;
 
-    if(chatMeaasge.startsWith('-')) {
+    if (chatMeaasge.startsWith('-')) {
         event.cancel = true;
-        if(chatMeaasge.length <= 1) { player.sendMessage("§c[无效命令]"); return; }
+        if (chatMeaasge.length <= 1) { player.sendMessage("§c[无效命令]"); return; }
     }
 
 
@@ -70,7 +82,7 @@ world.beforeEvents.chatSend.subscribe((event) => {
                 // if(cmdArgs[i] === "") continue;
 
                 if (cmdArgs[i] === "ls") {
-                    
+
                     player.sendMessage(`[所有假人(${allRobots.length.toString()})]:`)
                     if (allRobots.length <= 0) { player.sendMessage("[无]"); return; }
                     allRobots.forEach(e => player.sendMessage(`[${e.name}]`))
@@ -105,38 +117,38 @@ world.beforeEvents.chatSend.subscribe((event) => {
             let removeRobots = [];
 
             if (cmdArgs.length <= 0 && allRobots.length > 0) {
-                const viewHits = player.getEntitiesFromViewDirection({ type: "minecraft:player",maxDistance: 3 });
+                const viewHits = player.getEntitiesFromViewDirection({ type: "minecraft:player", maxDistance: 3 });
                 const viewEneity = viewHits[0].entity;
-                if(viewHits.length > 0 && viewEneity instanceof SimulatedPlayer) removeRobots.push(viewEneity);
+                if (viewHits.length > 0 && viewEneity instanceof SimulatedPlayer) removeRobots.push(viewEneity);
             } else
-            for (let i = 0; i < cmdArgs.length; i++) {
+                for (let i = 0; i < cmdArgs.length; i++) {
 
 
-                if (cmdArgs[i] === "all") {
-                    removeRobots = [...allRobots];
-                }
-                if (cmdArgs[i] === "@a") {
-                    const players = world.getPlayers();
-                    players.forEach((player) => { if (player instanceof SimulatedPlayer) removeRobots.push(player) })
-                }
-
-                allRobots.forEach(e => {
-                    if ((e.name === cmdArgs[i]) && e instanceof SimulatedPlayer) {
-                        removeRobots.push(e);
+                    if (cmdArgs[i] === "all") {
+                        removeRobots = [...allRobots];
                     }
-                })
-            }
+                    if (cmdArgs[i] === "@a") {
+                        const players = world.getPlayers();
+                        players.forEach((player) => { if (player instanceof SimulatedPlayer) removeRobots.push(player) })
+                    }
+
+                    allRobots.forEach(e => {
+                        if ((e.name === cmdArgs[i]) && e instanceof SimulatedPlayer) {
+                            removeRobots.push(e);
+                        }
+                    })
+                }
 
             removeRobots = [...new Set(removeRobots)];  // 去重
             system.run(() => {
                 if (removeRobots.length <= 0) { world.sendMessage("§c[无效假人名]") }
                 let isRemoveAll = false;
                 if ((removeRobots.length === allRobots.length) && removeRobots.length > 1) isRemoveAll = true;
-                if(isRemoveAll) world.sendMessage("§a[移除所有假人成功]");
+                if (isRemoveAll) world.sendMessage("§a[移除所有假人成功]");
 
                 removeRobots.forEach(e => {
-                    if(!isRemoveAll) world.sendMessage(`§a[移除假人 ${e.name} 成功]`)
-                    if(e.isValid) e.remove();
+                    if (!isRemoveAll) world.sendMessage(`§a[移除假人 ${e.name} 成功]`)
+                    if (e.isValid) e.remove();
                 })
                 allRobots = allRobots.filter(e => e.isValid);
             })
@@ -147,6 +159,13 @@ world.beforeEvents.chatSend.subscribe((event) => {
 
 })
 
+// ========= 玩家离开时保存 =========
+world.beforeEvents.playerLeave.subscribe((event) => {
+    if(event.player  instanceof SimulatedPlayer) return;
+    world.sendMessage("[开始保存假人数据]");
+    saveRobotData();
+});
+
 
 world.afterEvents.entityDie.subscribe((event) => {
 
@@ -156,9 +175,9 @@ world.afterEvents.entityDie.subscribe((event) => {
 });
 system.runInterval(() => {
     allRobots.forEach(robot => {
-        if(robot.isValid) {
+        if (robot.isValid) {
             const health = robot.getComponent("minecraft:health");
-            if (health && health.currentValue <= 0) {                                                                                                                
+            if (health && health.currentValue <= 0) {
                 system.run(() => robot.respawn());
             }
         }
@@ -184,3 +203,93 @@ function createRobot(player, robotName, robotPosition, robotDimension,) {
         world.sendMessage(`§a[假人 ${robotName} 创建成功]`);
     })
 }
+
+
+// ========= 保存假人数据 =========
+function saveRobotData() {
+    const data = allRobots
+        .filter(r => r.isValid)
+        .map(r => ({
+            name: r.name,
+            x: r.location.x,
+            y: r.location.y,
+            z: r.location.z,
+            dimensionId: r.dimension.id
+        }));
+
+    world.setDynamicProperty("nut:lastRobotDatas", JSON.stringify(data));
+}
+
+let hasRestored = false; // 一次性恢复锁
+
+// 检查指定维度、指定位置附近是否已有假人
+function hasRobotNear(dimension, location, name) {
+    // 查询附近玩家类实体（含假人）
+    const entities = dimension.getEntities({
+        type: "minecraft:player",
+        location: { x: location.x, y: location.y, z: location.z },
+        maxDistance: 2 // 允许 2 格误差，防止坐标微小偏移
+    });
+
+    return entities.some(e =>
+        e instanceof SimulatedPlayer &&
+        (e.name === name || e.hasTag("nutRobot"))
+    );
+}
+
+function loadRobotData() {
+    if (hasRestored) return;
+
+    const raw = world.getDynamicProperty("nut:lastRobotDatas");
+    if (!raw || typeof raw !== "string") return;
+
+    let list;
+    try {
+        list = JSON.parse(raw);
+    } catch {
+        return;
+    }
+    if (!Array.isArray(list) || list.length === 0) return;
+
+    hasRestored = true;
+    world.sendMessage("[正在恢复假人]");
+
+    for (const d of list) {
+        if (!d?.name || !d?.dimensionId) continue;
+
+        let dim;
+        try {
+            dim = world.getDimension(d.dimensionId);
+        } catch {
+            continue;
+        }
+
+        const loc = {
+            dimension: dim,
+            x: Number(d.x),
+            y: Number(d.y),
+            z: Number(d.z)
+        };
+
+        if (Number.isNaN(loc.x) || Number.isNaN(loc.y) || Number.isNaN(loc.z)) continue;
+
+        // 先判断目标位置是否已有假人
+        if (hasRobotNear(dim, loc, d.name)) {
+            world.sendMessage(`§e[跳过] ${d.name} 已存在`);
+            continue;
+        }
+
+        system.run(() => {
+            const newRobot = spawnSimulatedPlayer(loc, d.name, GameMode.Survival);
+            if (!newRobot) return;
+
+            newRobot.addTag("nutRobot");
+            allRobots.push(newRobot);
+            world.sendMessage(`§a[假人 ${d.name} 恢复成功]`);
+        });
+    }
+
+    // 恢复完成后清空待恢复数据，避免下次重进重复恢复
+    world.setDynamicProperty("nut:lastRobotDatas", JSON.stringify([]));
+}
+
